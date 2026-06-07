@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>ค้อวัง เอ็กซ์พลอเรอร์</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Press+Start+2P&display=swap');
+:root{
+  --px:'Press Start 2P',monospace;
+  --th:'Sarabun',sans-serif;
+  --bg:#f5e6c8;--bg2:#e8d4a0;--bg3:#d4b870;
+  --panel:#fdf6e3;--border:#8b6914;--border2:#c49a2a;
+  --text:#3d2600;--text2:#7a5500;
+  --accent:#c0392b;--accent2:#e67e22;
+  --sky:#fdeaa8;--scanline:rgba(61,38,0,0.04);
+}
+body.theme-cold{
+  --bg:#d0e8f5;--bg2:#b8d4e8;--bg3:#8fb8d8;
+  --panel:#eaf4fb;--border:#2a5f8a;--border2:#5a9abf;
+  --text:#0a2a40;--text2:#2a5070;
+  --accent:#1e6fa0;--accent2:#5aacdc;--sky:#c8e8f8;
+  --scanline:rgba(10,42,64,0.03);
+}
+body.theme-rain{
+  --bg:#b0c8c0;--bg2:#90aaa0;--bg3:#708a80;
+  --panel:#d8e8e4;--border:#304840;--border2:#507060;
+  --text:#1a2820;--text2:#405848;
+  --accent:#2d7a6a;--accent2:#5aaa9a;--sky:#8aaaa4;
+  --scanline:rgba(26,40,32,0.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--th);image-rendering:pixelated}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(to bottom,var(--scanline) 0,var(--scanline) 1px,transparent 1px,transparent 3px);pointer-events:none;z-index:9999}
+
+/* SCREENS */
+.screen{display:none;position:fixed;inset:0}
+.screen.active{display:flex}
+
+/* ===================== INTRO ===================== */
+#screen-intro{flex-direction:column;align-items:center;justify-content:center;background:var(--bg);gap:0}
+.intro-frame{border:4px solid var(--border);box-shadow:6px 6px 0 var(--border),inset 0 0 0 2px var(--border2);background:var(--panel);padding:28px 36px 24px;width:360px;max-width:95vw}
+.px-title{font-family:var(--px);font-size:.58rem;color:var(--accent);text-align:center;line-height:2;text-shadow:2px 2px 0 var(--border2);margin-bottom:4px}
+.th-title{font-size:1.4rem;font-weight:700;color:var(--text);text-align:center;margin-bottom:2px}
+.sub-title{font-size:.8rem;color:var(--text2);text-align:center;margin-bottom:20px}
+.lbl{font-size:.8rem;color:var(--text2);margin-bottom:5px;font-weight:600}
+.pxi{width:100%;border:3px solid var(--border);background:var(--bg2);color:var(--text);font-family:var(--th);font-size:1rem;padding:9px 12px;outline:none;box-shadow:3px 3px 0 var(--border);margin-bottom:10px}
+.pxi:focus{background:var(--panel);border-color:var(--accent)}
+.btn-row{display:flex;gap:8px;margin-bottom:8px}
+.pxb{flex:1;border:3px solid var(--border);background:var(--bg2);color:var(--text);font-family:var(--th);font-size:.9rem;font-weight:700;padding:10px 0;cursor:pointer;box-shadow:3px 3px 0 var(--border);text-align:center}
+.pxb:hover{background:var(--border2);color:#fff}
+.pxb:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--border)}
+.pxb.pri{background:var(--accent);color:#fff;border-color:var(--border)}
+.pxb.pri:hover{background:var(--accent2)}
+.pxb.sm{font-size:.78rem;padding:7px 0;flex:0 0 auto}
+.intro-err{font-size:.78rem;color:#c0392b;text-align:center;min-height:16px;font-weight:600}
+.gps-note{margin-top:12px;border:2px solid var(--border2);background:var(--bg2);padding:9px 11px;font-size:.75rem;color:var(--text2);line-height:1.6}
+.gps-note b{color:var(--accent)}
+
+/* ===================== GPS WAIT ===================== */
+#screen-gps{flex-direction:column;align-items:center;justify-content:center;background:var(--bg);gap:16px;text-align:center;padding:24px}
+.gps-box{border:4px solid var(--border);background:var(--panel);padding:28px 32px;box-shadow:6px 6px 0 var(--border);max-width:320px;width:100%}
+.gps-ico{font-size:2.5rem;margin-bottom:10px;animation:blink 1.2s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.gps-px{font-family:var(--px);font-size:.52rem;color:var(--accent);margin-bottom:8px;line-height:2}
+.gps-desc{font-size:.83rem;color:var(--text2);line-height:1.7;margin-bottom:12px}
+
+/* ===================== GAME ===================== */
+#screen-game{flex-direction:column;background:var(--sky)}
+
+/* --- TOPBAR --- */
+.topbar{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 10px;
+  background:var(--panel);border-bottom:3px solid var(--border);
+  flex-shrink:0;flex-wrap:wrap;position:relative;z-index:50;
+}
+.tb-name{font-family:var(--px);font-size:.48rem;color:var(--accent);line-height:1.8}
+.tb-rank{font-size:.7rem;color:var(--text2);font-weight:600}
+.tb-sep{width:2px;height:26px;background:var(--border2);flex-shrink:0}
+.tb-stat{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.67rem;color:var(--text2);line-height:1.2}
+.tb-stat b{color:var(--text);font-size:.78rem}
+.expbar-wrap{width:100%;height:4px;background:var(--bg3);border:1px solid var(--border2);margin-top:2px}
+#tb-expbar{height:100%;background:var(--accent2);width:0%;transition:width .4s}
+.tb-right{margin-left:auto;display:flex;gap:5px;align-items:center}
+.icob{border:2px solid var(--border);background:var(--bg2);padding:5px 8px;cursor:pointer;font-size:.72rem;font-weight:700;color:var(--text);box-shadow:2px 2px 0 var(--border);font-family:var(--th)}
+.icob:hover{background:var(--border2);color:#fff}
+.icob:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--border)}
+
+/* --- MAP FULL WIDTH --- */
+.game-body{flex:1;position:relative;overflow:hidden}
+#map-wrap{position:absolute;inset:0;background:var(--sky)}
+#map-canvas{position:absolute;image-rendering:pixelated;cursor:crosshair}
+
+/* player dot */
+#player-dot{
+  position:absolute;width:14px;height:14px;
+  background:var(--accent);border:2px solid var(--border);
+  border-radius:50%;z-index:20;pointer-events:none;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 0 3px rgba(192,57,43,.3);
+  transition:left .8s linear,top .8s linear;
+}
+#player-dot::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--accent);opacity:.4;animation:ping 1.5s ease-out infinite}
+@keyframes ping{0%{transform:scale(.8);opacity:.6}100%{transform:scale(1.8);opacity:0}}
+#player-dot-label{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:1.4rem;pointer-events:none;line-height:1}
+
+/* poi */
+.poi-marker{position:absolute;transform:translate(-50%,-100%);z-index:15;cursor:pointer;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(2px 2px 0 var(--border))}
+.poi-pin{width:28px;height:28px;background:var(--panel);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:2px 2px 0 var(--border)}
+.poi-pin.visited{background:var(--bg3)}
+.poi-stem{width:2px;height:8px;background:var(--border)}
+
+/* weather fx */
+.rain-overlay{display:none;position:absolute;inset:0;z-index:18;pointer-events:none;background:repeating-linear-gradient(to bottom right,transparent,transparent 3px,rgba(100,160,200,.08) 3px,rgba(100,160,200,.08) 4px)}
+body.theme-rain .rain-overlay{display:block}
+.rain-drop{position:absolute;width:1px;background:rgba(80,120,180,.5);animation:fall linear infinite}
+@keyframes fall{from{top:-20px}to{top:110%}}
+.snow-overlay{display:none;position:absolute;inset:0;z-index:18;pointer-events:none;overflow:hidden}
+body.theme-cold .snow-overlay{display:block}
+.snow-flake{position:absolute;color:rgba(200,230,255,.8);font-size:.6rem;animation:snowfall linear infinite}
+@keyframes snowfall{from{top:-20px;opacity:.8}to{top:110%;opacity:.2}}
+
+/* --- DRAWER (slide-in panel) --- */
+#drawer{
+  position:absolute;top:0;right:0;bottom:0;
+  width:240px;max-width:85vw;
+  background:var(--panel);border-left:3px solid var(--border);
+  display:flex;flex-direction:column;
+  transform:translateX(100%);
+  transition:transform .25s cubic-bezier(.4,0,.2,1);
+  z-index:40;
+}
+#drawer.open{transform:translateX(0)}
+.drawer-tabs{display:flex;border-bottom:3px solid var(--border);flex-shrink:0}
+.dtab{flex:1;padding:7px 3px;font-size:.7rem;font-weight:700;text-align:center;cursor:pointer;color:var(--text2);border-right:2px solid var(--border);background:var(--bg2)}
+.dtab:last-child{border-right:none}
+.dtab.active{background:var(--panel);color:var(--accent)}
+.dtab:hover:not(.active){background:var(--bg3);color:var(--text)}
+.drawer-body{flex:1;overflow-y:auto;padding:10px 8px;font-size:.8rem;line-height:1.6}
+.drawer-body::-webkit-scrollbar{width:4px}
+.drawer-body::-webkit-scrollbar-thumb{background:var(--border2)}
+
+/* school warn inside drawer */
+.school-warn{border:2px solid #e67e22;background:#fef9e7;padding:8px 10px;font-size:.73rem;margin-bottom:8px;display:none;color:#7d4a00;line-height:1.6}
+.school-warn.visible{display:block}
+
+/* quest */
+.quest-item{border:2px solid var(--border2);background:var(--bg2);padding:8px 10px;margin-bottom:8px;cursor:pointer}
+.quest-item:hover{border-color:var(--accent)}
+.quest-item.done{opacity:.55;border-color:var(--border2)}
+.quest-name{font-size:.76rem;font-weight:700;margin-bottom:3px}
+.quest-prog{font-size:.68rem;color:var(--text2)}
+.pbar{width:100%;height:6px;background:var(--bg3);border:1px solid var(--border2);margin-top:4px}
+.pbar-fill{height:100%;background:var(--accent);transition:width .5s}
+
+/* place list */
+.place-item{display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid var(--border2);padding:6px 0;cursor:pointer;font-size:.73rem}
+.place-item:hover .place-name{color:var(--accent)}
+.place-ico{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.place-name{font-weight:700;color:var(--text)}
+.place-hrs{font-size:.67rem;color:var(--text2)}
+.open{color:#2a7a3a;font-weight:700}
+.closed{color:#c0392b;font-weight:700}
+
+/* info card */
+.info-card{border:2px solid var(--border2);background:var(--bg2);padding:8px 10px;margin-bottom:8px}
+.info-title{font-size:.78rem;font-weight:700;color:var(--accent);margin-bottom:4px;border-bottom:1px solid var(--border2);padding-bottom:3px}
+.info-row{display:flex;justify-content:space-between;font-size:.73rem}
+.info-val{font-weight:700;color:var(--text)}
+.coord-box{border:2px solid var(--border2);background:var(--bg2);padding:6px 8px;font-family:monospace;font-size:.68rem;color:var(--text2);margin-bottom:6px;white-space:pre}
+
+/* --- FAB (floating drawer toggle) --- */
+#fab{
+  position:absolute;top:8px;right:8px;z-index:45;
+  width:42px;height:42px;
+  background:var(--panel);border:3px solid var(--border);
+  box-shadow:3px 3px 0 var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:1.1rem;
+  transition:background .15s;
+}
+#fab:hover{background:var(--bg3)}
+#fab:active{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--border)}
+
+/* drawer-backdrop */
+#drawer-backdrop{display:none;position:absolute;inset:0;z-index:35;background:rgba(0,0,0,.25)}
+#drawer-backdrop.open{display:block}
+
+/* --- ZONE WARN --- */
+#zone-warn{display:none;position:fixed;inset:0;z-index:400;background:rgba(192,57,43,.1);border:6px solid #c0392b;pointer-events:none}
+#zone-warn.active{display:block}
+#zone-badge{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:401;background:#c0392b;color:#fff;border:4px solid #7a1a10;box-shadow:6px 6px 0 #7a1a10;padding:16px 24px;font-size:1rem;font-weight:700;text-align:center;pointer-events:none}
+#zone-badge.active{display:block}
+
+/* --- TOAST --- */
+#toast-area{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;gap:5px;pointer-events:none;width:300px}
+.toast{background:var(--panel);border:3px solid var(--border);box-shadow:4px 4px 0 var(--border);padding:9px 13px;font-size:.8rem;font-weight:600;color:var(--text);animation:toastIn .2s steps(3) forwards}
+.toast.warn{border-color:#e67e22;color:#7d4a00;background:#fef9e7}
+.toast.good{border-color:#2a7a3a;color:#1a4a28;background:#eafaf1}
+.toast.err{border-color:#c0392b;color:#7a1a10;background:#fdedec}
+@keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* --- MODALS --- */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(61,38,0,.45);z-index:300;align-items:center;justify-content:center}
+body.theme-rain .modal-bg{background:rgba(26,40,32,.5)}
+body.theme-cold .modal-bg{background:rgba(10,42,64,.45)}
+.modal-bg.open{display:flex}
+.modal{background:var(--panel);border:4px solid var(--border);box-shadow:8px 8px 0 var(--border);padding:22px;width:90vw;max-width:480px;max-height:85vh;overflow-y:auto;position:relative}
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-thumb{background:var(--border2)}
+.modal-title{font-size:.95rem;font-weight:700;border-bottom:2px solid var(--border2);padding-bottom:7px;margin-bottom:13px;color:var(--accent)}
+.modal-close{position:absolute;top:11px;right:11px;border:2px solid var(--border);background:var(--bg2);padding:3px 8px;cursor:pointer;font-size:.78rem;font-weight:700;box-shadow:2px 2px 0 var(--border);color:var(--text)}
+.modal-close:hover{background:var(--accent);color:#fff}
+
+/* settings themes */
+.theme-row{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+.theme-btn{flex:1;min-width:76px;border:3px solid var(--border2);padding:9px 5px;cursor:pointer;text-align:center;font-family:var(--th);font-size:.78rem;font-weight:700;box-shadow:3px 3px 0 var(--border2)}
+.theme-btn.active{border-color:var(--border);outline:2px solid var(--accent)}
+.th-hot{background:#fdeaa8;color:#7d4a00}
+.th-cold{background:#c8e8f8;color:#0a3a5a}
+.th-rain{background:#b8ccc8;color:#1a3028}
+
+/* place detail */
+.pd-img{width:100%;height:130px;background:var(--bg3);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:11px}
+.pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:11px}
+.pd-box{border:2px solid var(--border2);background:var(--bg2);padding:7px}
+.pd-label{font-size:.63rem;color:var(--text2)}
+.pd-val{font-size:.8rem;font-weight:700;color:var(--text)}
+
+/* char modal */
+.char-display-box{border:3px solid var(--border2);background:var(--bg2);padding:14px;margin-bottom:13px;text-align:center;position:relative}
+.char-big{font-size:3.8rem;display:block;margin-bottom:4px}
+.char-badge-tag{display:inline-block;border:2px solid var(--border);background:var(--accent);color:#fff;font-size:.7rem;font-weight:700;padding:2px 10px;margin-top:3px}
+.char-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:13px}
+.stat-box{border:2px solid var(--border2);background:var(--bg2);padding:7px;text-align:center}
+.stat-lbl{font-size:.62rem;color:var(--text2)}
+.stat-val{font-size:.85rem;font-weight:700;color:var(--text)}
+
+/* outfit grid */
+.sec-head{font-size:.82rem;font-weight:700;margin-bottom:6px;color:var(--accent)}
+.sec-sub{font-size:.7rem;color:var(--text2);margin-bottom:9px}
+.outfit-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.outfit-card{border:2px solid var(--border2);background:var(--bg2);padding:8px 6px;cursor:pointer;text-align:center;position:relative}
+.outfit-card:hover{border-color:var(--accent)}
+.outfit-card.equipped{border-color:var(--accent);background:var(--panel)}
+.outfit-card.locked{opacity:.45;cursor:not-allowed}
+.outfit-card.equipped::after{content:'✓';position:absolute;top:3px;right:5px;font-size:.68rem;font-weight:900;color:var(--accent)}
+.outfit-ico{font-size:1.7rem;display:block;margin-bottom:2px}
+.outfit-name{font-size:.7rem;font-weight:700;color:var(--text)}
+.outfit-price{font-size:.63rem;color:var(--text2);margin-top:2px}
+.outfit-lock{font-size:.58rem;color:var(--accent)}
+
+/* badge list */
+.badge-list{display:flex;flex-direction:column;gap:5px}
+.badge-row{border:2px solid var(--border2);background:var(--bg2);padding:7px 10px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.badge-row:hover{border-color:var(--accent)}
+.badge-row.eq{border-color:var(--accent);background:var(--panel)}
+.badge-row.lk{opacity:.4;cursor:not-allowed}
+.badge-ico{font-size:1.2rem}
+.badge-info{flex:1}
+.badge-name{font-size:.75rem;font-weight:700}
+.badge-cond{font-size:.63rem;color:var(--text2)}
+.badge-check{color:var(--accent);font-weight:900;font-size:.8rem;margin-left:auto}
+
+/* ===== GACHA MODAL ===== */
+.gacha-cost-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:8px 10px;border:2px solid var(--border2);background:var(--bg2)}
+.gacha-cost-lbl{font-size:.8rem;font-weight:700}
+.gacha-cost-val{font-size:.9rem;font-weight:700;color:var(--accent)}
+.gacha-btn-row{display:flex;gap:8px;margin-bottom:14px}
+#gacha-result{min-height:80px;border:2px solid var(--border2);background:var(--bg2);padding:14px;text-align:center;display:none}
+.gacha-result-ico{font-size:3rem;display:block;margin-bottom:6px}
+.gacha-result-name{font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:3px}
+.gacha-result-tag{font-size:.72rem;color:var(--text2)}
+.gacha-result-tag.new{color:var(--accent);font-weight:700}
+.gacha-spin{animation:spin .4s steps(4) forwards}
+@keyframes spin{0%{transform:scale(.5) rotate(-20deg);opacity:.3}100%{transform:scale(1) rotate(0);opacity:1}}
+.gacha-history{margin-top:10px}
+.gacha-history-title{font-size:.72rem;color:var(--text2);margin-bottom:5px;font-weight:700}
+.gacha-history-list{display:flex;flex-wrap:wrap;gap:4px}
+.gacha-chip{font-size:.65rem;border:1px solid var(--border2);background:var(--bg);padding:2px 6px}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--border2)}
+@media(max-width:480px){
+  .tb-stat{display:none}
+  .tb-stat:first-of-type{display:flex}
+}
+</style>
+</head>
+<body class="theme-hot">
+
+<div id="toast-area"></div>
+<div id="zone-warn"></div>
+<div id="zone-badge">⚠️ ไม่ได้อยู่ในเขต<br>อำเภอค้อวัง</div>
+
+<!-- ============ INTRO ============ -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-frame">
+    <div class="px-title">KHO WANG EXPLORER</div>
+    <div class="th-title">ค้อวัง เอ็กซ์พลอเรอร์</div>
+    <div class="sub-title">สำรวจอำเภอค้อวัง · ยโสธร</div>
+    <!--
+      TODO: แทนที่ emoji ด้วยรูป pixel sprite ตัวละคร
+      <img src="images/hero_sprite.png" style="width:56px;image-rendering:pixelated;display:block;margin:0 auto 14px">
+    -->
+    <div style="text-align:center;font-size:2.3rem;margin-bottom:16px">🧑‍🌾</div>
+    <div class="lbl">ตั้งชื่อนักเดินทาง</div>
+    <input class="pxi" id="name-input" type="text" maxlength="16" placeholder="ชื่อเล่นของคุณ..." autocomplete="off">
+    <div class="btn-row">
+      <button class="pxb pri" onclick="startPlay()">▶ เล่นเลย</button>
+      <button class="pxb sm" onclick="randomName()">🎲 สุ่ม</button>
+    </div>
+    <div class="intro-err" id="name-error"></div>
+    <div class="gps-note">
+      <b>⚠ ต้องเปิด GPS</b><br>
+      ตัวละครจะเคลื่อนที่ตามตำแหน่งจริง<br>
+      ถ้าอยู่นอกเขตยโสธร (&gt;50 กม.) จะแจ้งเตือน
+    </div>
+  </div>
+</div>
+
+<!-- ============ GPS WAIT ============ -->
+<div id="screen-gps" class="screen">
+  <div class="gps-box">
+    <div class="gps-ico">📡</div>
+    <div class="gps-px">LOCATING...</div>
+    <div class="gps-desc">กำลังรอสัญญาณ GPS<br>กรุณาอนุญาตการเข้าถึงตำแหน่ง</div>
+    <div id="gps-status" style="font-size:.8rem;color:var(--text2)">รอสัญญาณ...</div>
+  </div>
+</div>
+
+<!-- ============ GAME ============ -->
+<div id="screen-game" class="screen">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="tb-name" id="tb-name">PLAYER</div>
+      <div class="tb-rank" id="tb-rank">นักเดินทางมือใหม่</div>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-stat"><span>เหรียญ</span><b id="tb-coins">🪙 0</b></div>
+    <div class="tb-stat" style="min-width:78px">
+      <span>EXP</span>
+      <b id="tb-exp" style="font-size:.67rem">⭐ 0/100</b>
+      <div class="expbar-wrap"><div id="tb-expbar"></div></div>
+    </div>
+    <div class="tb-stat"><span>เลเวล</span><b id="tb-lv">Lv.1</b></div>
+    <div class="tb-right">
+      <button class="icob" onclick="openModal('modal-gacha')">🎰 สุ่มชุด</button>
+      <button class="icob" onclick="openModal('modal-char')">👤 ตัวละคร</button>
+      <button class="icob" onclick="openModal('modal-settings')">⚙</button>
+    </div>
+  </div>
+
+  <!-- BODY: map full width -->
+  <div class="game-body">
+    <div id="map-wrap">
+      <canvas id="map-canvas"></canvas>
+
+      <!-- player -->
+      <div id="player-dot">
+        <div id="player-dot-label">🧑‍🌾</div>
+        <!--
+          TODO: แทนที่ emoji ด้วย <img> sprite ขนาดเล็กตัวละครบนแผนที่
+          <img id="player-sprite-img" src="images/char_farmer.png"
+               style="width:32px;height:32px;image-rendering:pixelated;display:block">
+        -->
+      </div>
+
+      <!-- POI layer -->
+      <div id="poi-layer" style="position:absolute;inset:0;pointer-events:none"></div>
+
+      <!-- Weather -->
+      <div class="rain-overlay" id="rain-overlay"></div>
+      <div class="snow-overlay" id="snow-overlay"></div>
+    </div>
+
+    <!-- DRAWER (slide-in) -->
+    <div id="drawer-backdrop" onclick="closeDrawer()"></div>
+    <div id="drawer">
+      <div class="drawer-tabs">
+        <div class="dtab active" onclick="switchDTab('quest')">เควส</div>
+        <div class="dtab" onclick="switchDTab('places')">สถานที่</div>
+        <div class="dtab" onclick="switchDTab('gps')">GPS</div>
+      </div>
+      <div class="drawer-body" id="dtab-quest">
+        <div class="school-warn" id="school-warn">
+          🔔 <b>เลิกเรียน!</b><br>ระวังนักเรียนออกจากโรงเรียน<br>ขับขี่ด้วยความระมัดระวัง
+        </div>
+        <div id="quest-list"></div>
+      </div>
+      <div class="drawer-body" id="dtab-places" style="display:none">
+        <div id="place-list"></div>
+      </div>
+      <div class="drawer-body" id="dtab-gps" style="display:none">
+        <div class="coord-box" id="coord-box">รอสัญญาณ GPS...</div>
+        <div class="info-card">
+          <div class="info-title">สถานะ GPS</div>
+          <div class="info-row"><span>ความแม่นยำ</span><span class="info-val" id="gps-acc-val">—</span></div>
+          <div class="info-row"><span>ห่างจากค้อวัง</span><span class="info-val" id="gps-dist-val">—</span></div>
+        </div>
+        <div class="info-card">
+          <div class="info-title">ตำแหน่งบนแผนที่</div>
+          <div class="info-row"><span>X</span><span class="info-val" id="map-x-val">—</span></div>
+          <div class="info-row"><span>Y</span><span class="info-val" id="map-y-val">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAB: open drawer -->
+    <div id="fab" onclick="toggleDrawer()" title="เมนู">☰</div>
+  </div>
+</div>
+
+<!-- ============ MODALS ============ -->
+
+<!-- SETTINGS -->
+<div class="modal-bg" id="modal-settings">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-settings')">✕</button>
+    <div class="modal-title">⚙ ตั้งค่า</div>
+    <div class="sec-head" style="margin-bottom:8px">🎨 ธีมสภาพอากาศ</div>
+    <div class="theme-row">
+      <button class="theme-btn th-hot active" id="btn-hot" onclick="setTheme('hot')">☀️<br>ร้อน</button>
+      <button class="theme-btn th-cold" id="btn-cold" onclick="setTheme('cold')">❄️<br>หนาว</button>
+      <button class="theme-btn th-rain" id="btn-rain" onclick="setTheme('rain')">🌧<br>ฝนตก</button>
+      <!--
+        TODO: เพิ่มธีมใหม่ได้ที่นี่
+        <button class="theme-btn" onclick="setTheme('night')">🌙<br>กลางคืน</button>
+      -->
+    </div>
+    <div class="sec-head" style="margin-bottom:8px">📋 ข้อมูลผู้เล่น</div>
+    <div class="info-card">
+      <div class="info-row"><span>ชื่อ</span><span class="info-val" id="s-name">—</span></div>
+      <div class="info-row"><span>เลเวล</span><span class="info-val" id="s-lv">—</span></div>
+      <div class="info-row"><span>เหรียญ</span><span class="info-val" id="s-coins">—</span></div>
+      <div class="info-row"><span>EXP</span><span class="info-val" id="s-exp">—</span></div>
+      <div class="info-row"><span>เควสสำเร็จ</span><span class="info-val" id="s-quest">—</span></div>
+      <div class="info-row"><span>ชุดปัจจุบัน</span><span class="info-val" id="s-outfit">—</span></div>
+      <div class="info-row"><span>ยศปัจจุบัน</span><span class="info-val" id="s-badge">—</span></div>
+    </div>
+    <button class="pxb" style="width:100%;margin-top:4px" onclick="resetData()">⚠ รีเซ็ตข้อมูล</button>
+  </div>
+</div>
+
+<!-- CHARACTER -->
+<div class="modal-bg" id="modal-char">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-char')">✕</button>
+    <div class="modal-title">👤 ตัวละคร</div>
+    <div class="char-display-box">
+      <!--
+        TODO: แทนที่ด้วย <img> sprite
+        <img id="char-sprite-img" src="images/char_farmer.png"
+             style="width:72px;height:72px;image-rendering:pixelated;display:block;margin:0 auto 6px">
+      -->
+      <span class="char-big" id="char-emoji-display">🧑‍🌾</span>
+      <div class="char-badge-tag" id="char-badge-display">มือใหม่</div>
+    </div>
+    <div class="char-stats-grid">
+      <div class="stat-box"><div class="stat-lbl">เลเวล</div><div class="stat-val" id="c-lv">1</div></div>
+      <div class="stat-box"><div class="stat-lbl">EXP</div><div class="stat-val" id="c-exp">0</div></div>
+      <div class="stat-box"><div class="stat-lbl">เหรียญ</div><div class="stat-val" id="c-coins">0</div></div>
+      <div class="stat-box"><div class="stat-lbl">เดินแล้ว</div><div class="stat-val" id="c-dist">0 ม.</div></div>
+      <div class="stat-box"><div class="stat-lbl">เควสสำเร็จ</div><div class="stat-val" id="c-quest">0</div></div>
+      <div class="stat-box"><div class="stat-lbl">ยศ</div><div class="stat-val" id="c-rank">มือใหม่</div></div>
+    </div>
+
+    <div class="sec-head">🎽 เปลี่ยนชุด</div>
+    <div class="sec-sub">ฟรี = สวมได้ทันที · ซื้อ = ใช้เหรียญ · สุ่ม = ลุ้นจากกาชา</div>
+    <div class="outfit-grid" id="outfit-grid"></div>
+
+    <div class="sec-head">🏅 เลือกยศ / ป้ายชื่อ</div>
+    <div class="sec-sub">ปลดล็อกโดยทำตามเงื่อนไข · ยศจะแสดงใต้ชื่อ</div>
+    <div class="badge-list" id="badge-list"></div>
+  </div>
+</div>
+
+<!-- GACHA -->
+<div class="modal-bg" id="modal-gacha">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-gacha')">✕</button>
+    <div class="modal-title">🎰 สุ่มชุดนักเดินทาง</div>
+
+    <div class="gacha-cost-row">
+      <span class="gacha-cost-lbl">ค่าสุ่ม 1 ครั้ง</span>
+      <span class="gacha-cost-val">🪙 50 เหรียญ</span>
+    </div>
+    <div class="gacha-cost-row" style="margin-bottom:12px">
+      <span class="gacha-cost-lbl">ค่าสุ่ม 10 ครั้ง</span>
+      <span class="gacha-cost-val">🪙 450 เหรียญ <span style="font-size:.65rem;color:var(--accent)">(ลด 10%)</span></span>
+    </div>
+
+    <!-- อธิบายอัตรา -->
+    <div class="info-card" style="margin-bottom:12px;font-size:.72rem;line-height:1.7">
+      <div class="info-title">อัตราสุ่ม</div>
+      ⭐⭐⭐ หายาก — 15% &nbsp;|&nbsp; ⭐⭐ ปกติ — 45% &nbsp;|&nbsp; ⭐ ธรรมดา — 40%<br>
+      ชุดที่มีแล้วจะได้ <b>รับเหรียญคืน 25 เหรียญ</b> แทน
+      <!--
+        TODO: ปรับอัตราสุ่มและชุดในอาเรย์ GACHA_POOL ในโค้ด JS
+      -->
+    </div>
+
+    <div class="gacha-btn-row">
+      <button class="pxb pri" style="flex:1" onclick="doGacha(1)">🎲 สุ่ม 1 ครั้ง<br><small>🪙 50</small></button>
+      <button class="pxb" style="flex:1;background:var(--bg3)" onclick="doGacha(10)">🎲🎲 สุ่ม 10 ครั้ง<br><small>🪙 450</small></button>
+    </div>
+
+    <div id="gacha-result">
+      <span class="gacha-result-ico" id="gr-ico">🎁</span>
+      <div class="gacha-result-name" id="gr-name">—</div>
+      <div class="gacha-result-tag" id="gr-tag">—</div>
+    </div>
+
+    <div class="gacha-history">
+      <div class="gacha-history-title">ประวัติสุ่มล่าสุด</div>
+      <div class="gacha-history-list" id="gacha-history-list">
+        <span style="font-size:.7rem;color:var(--text2)">ยังไม่มีประวัติ</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLACE DETAIL -->
+<div class="modal-bg" id="modal-place">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-place')">✕</button>
+    <div class="modal-title" id="pd-title">สถานที่</div>
+    <div class="pd-img" id="pd-img">🏛️</div>
+    <div class="pd-grid">
+      <div class="pd-box"><div class="pd-label">ประเภท</div><div class="pd-val" id="pd-type">—</div></div>
+      <div class="pd-box"><div class="pd-label">สถานะ</div><div class="pd-val" id="pd-status">—</div></div>
+      <div class="pd-box" style="grid-column:1/-1"><div class="pd-label">เวลาทำการ</div><div class="pd-val" id="pd-hours">—</div></div>
+    </div>
+    <div class="info-card">
+      <div class="info-title">รายละเอียด</div>
+      <div id="pd-desc" style="font-size:.75rem;line-height:1.7;color:var(--text2)">—</div>
+    </div>
+    <!--
+      TODO: แทนที่ pd-img emoji ด้วย <img> รูปถ่ายจริง
+      background-image: url('images/place_ID.jpg'); background-size:cover; background-position:center;
+    -->
+  </div>
+</div>
+
+<script>
+'use strict';
+// ============================================================
+//  KHO WANG EXPLORER
+//  อำเภอค้อวัง จ.ยโสธร
+// ============================================================
+
+// --- MAP / ZONE ---
+const YASOTHON_LAT = 15.38130, YASOTHON_LNG = 104.35592;
+const ZONE_RADIUS_KM = 50;
+const MAP_W = 700, MAP_H = 560;
+const BOUNDS = { minLat:15.65, maxLat:15.90, minLng:104.10, maxLng:104.35 };
+
+// --- EXP ---
+const EXP_TABLE = [0,100,250,500,900,1500,2500,4000,6000,9000];
+const RANKS = ['นักเดินทางมือใหม่','นักท่องเที่ยวหน้าใหม่','ผู้สำรวจค้อวัง','วีรบุรุษแห่งค้อวัง','ตำนานค้อวัง'];
+
+// ============================================================
+// OUTFIT CATALOG
+// id       — อ้างอิงใน P.outfit
+// name     — ชื่อแสดง
+// emoji    — emoji แทนชุด (TODO: เปลี่ยนเป็น sprite)
+// price    — 0=ฟรี, >0=ซื้อด้วยเหรียญ
+// reqLevel — เลเวลขั้นต่ำ (0=ไม่จำกัด)
+// rarity   — 1=ธรรมดา, 2=ปกติ, 3=หายาก (สำหรับระบบสุ่ม)
+//
+// TODO: เพิ่มชุด — copy block แล้วเปลี่ยนค่า
+//       เพิ่ม sprite: 'images/char_ID.png' เมื่อมีรูปจริง
+// ============================================================
+const OUTFITS = [
+  { id:'farmer',   name:'ชาวนา',      emoji:'🧑‍🌾', price:0,    reqLevel:0, rarity:1, desc:'ชุดเริ่มต้น ฟรี' },
+  { id:'ranger',   name:'เรนเจอร์',   emoji:'🕵️',  price:150,  reqLevel:0, rarity:2, desc:'ชุดนักสืบ ดูเท่' },
+  { id:'explorer', name:'นักสำรวจ',   emoji:'🧗',  price:300,  reqLevel:2, rarity:2, desc:'ต้องถึง Lv.2' },
+  { id:'local',    name:'ชาวค้อวัง',  emoji:'👘',  price:0,    reqLevel:3, rarity:1, desc:'ปลดล็อก Lv.3 ฟรี' },
+  { id:'hero',     name:'วีรบุรุษ',   emoji:'🦸',  price:800,  reqLevel:4, rarity:3, desc:'Lv.4 + ซื้อ' },
+  { id:'legend',   name:'ตำนาน',      emoji:'👑',  price:2000, reqLevel:5, rarity:3, desc:'Lv.5 + ซื้อ' },
+  { id:'monk',     name:'นักบวช',     emoji:'🧘',  price:0,    reqLevel:0, rarity:2, desc:'สุ่มได้เท่านั้น', gachaOnly:true },
+  { id:'samurai',  name:'ซามูไร',     emoji:'⚔️',  price:0,    reqLevel:0, rarity:3, desc:'สุ่มได้เท่านั้น', gachaOnly:true },
+  { id:'witch',    name:'แม่มด',      emoji:'🧙',  price:0,    reqLevel:0, rarity:3, desc:'สุ่มได้เท่านั้น', gachaOnly:true },
+  { id:'robot',    name:'หุ่นยนต์',   emoji:'🤖',  price:0,    reqLevel:0, rarity:2, desc:'สุ่มได้เท่านั้น', gachaOnly:true },
+  /*
+    TODO: เพิ่มชุดใหม่ได้ที่นี่
+    { id:'...', name:'...', emoji:'...', price:X, reqLevel:X, rarity:X, desc:'...' }
+  */
+];
+
+// ============================================================
+// GACHA POOL — ชุดที่สุ่มได้และอัตราสุ่ม
+// weight: ยิ่งมากยิ่งออกบ่อย
+// rarity 1=40%, 2=45%, 3=15% (รวมจาก weight ด้านล่าง)
+// ============================================================
+const GACHA_POOL = [
+  // rarity 1 — ธรรมดา (weight 40 รวม)
+  { id:'farmer',  weight:20 },
+  { id:'local',   weight:20 },
+  // rarity 2 — ปกติ (weight 45 รวม)
+  { id:'ranger',  weight:15 },
+  { id:'explorer',weight:15 },
+  { id:'monk',    weight:8  },
+  { id:'robot',   weight:7  },
+  // rarity 3 — หายาก (weight 15 รวม)
+  { id:'hero',    weight:5  },
+  { id:'samurai', weight:5  },
+  { id:'witch',   weight:3  },
+  { id:'legend',  weight:2  },
+  /*
+    TODO: เพิ่มชุดในพูลสุ่มได้ที่นี่
+    { id:'your_id', weight:X }
+  */
+];
+const GACHA_COST_1  = 50;
+const GACHA_COST_10 = 450;
+const GACHA_DUPE_COINS = 25; // เหรียญคืนเมื่อได้ชุดซ้ำ
+
+// ============================================================
+// BADGE CATALOG
+// id       — อ้างอิงใน P.badge
+// name     — ชื่อยศแสดงใต้ชื่อ
+// icon     — emoji
+// cond     — คำอธิบายเงื่อนไข
+// unlockFn — function(P) => boolean
+//
+// TODO: เพิ่มยศใหม่ได้โดย copy block + เขียน unlockFn ใหม่
+// ============================================================
+const BADGES = [
+  { id:'newcomer',    name:'🌱 มือใหม่',         icon:'🌱', cond:'ได้ตั้งแต่เริ่มเกม',           unlockFn:()=>true },
+  { id:'walker',      name:'🚶 นักเดิน',          icon:'🚶', cond:'เดินครบ 200 เมตร',             unlockFn:p=>(p.totalDist||0)>=200 },
+  { id:'tourist',     name:'📸 นักท่องเที่ยว',    icon:'📸', cond:'ค้นพบ 3 สถานที่',              unlockFn:p=>(p.placesVisited||[]).length>=3 },
+  { id:'questmaster', name:'📋 นักล่าเควส',       icon:'📋', cond:'ทำเควสสำเร็จ 3 เควส',          unlockFn:p=>(p.questsDone||[]).length>=3 },
+  { id:'explorer',    name:'🗺 ผู้สำรวจ',          icon:'🗺', cond:'เดินครบ 1 กิโลเมตร',           unlockFn:p=>(p.totalDist||0)>=1000 },
+  { id:'rich',        name:'💰 เศรษฐีค้อวัง',     icon:'💰', cond:'สะสมเหรียญ 500',               unlockFn:p=>(p.coins||0)>=500 },
+  { id:'gacha_fan',   name:'🎰 นักสุ่ม',          icon:'🎰', cond:'สุ่มชุดครบ 10 ครั้ง',          unlockFn:p=>(p.gachaPulls||0)>=10 },
+  { id:'collector',   name:'🎭 นักสะสม',          icon:'🎭', cond:'มีชุดครบ 5 ชุด',               unlockFn:p=>(p.ownedOutfits||[]).length>=5 },
+  { id:'hero',        name:'⚔ วีรบุรุษ',          icon:'⚔', cond:'ทำเควสสำเร็จทั้งหมด',          unlockFn:p=>typeof QUEST_DEFS!=='undefined'&&(p.questsDone||[]).length>=QUEST_DEFS.length },
+  { id:'legend',      name:'👑 ตำนานค้อวัง',      icon:'👑', cond:'ถึงเลเวล 5',                   unlockFn:p=>(p.level||1)>=5 },
+  /*
+    TODO: เพิ่มยศใหม่ที่นี่
+    { id:'night_owl', name:'🦉 นกฮูก', icon:'🦉', cond:'เล่นหลัง 22:00', unlockFn:p=>new Date().getHours()>=22 },
+  */
+];
+
+// ============================================================
+// PLACES
+// lat/lng — พิกัดจริงของค้อวัง (ตัวอย่าง ปรับได้)
+// TODO: เพิ่มสถานที่ — copy block แล้วเปลี่ยนค่า
+//       ใส่ img:'images/place_ID.jpg' เมื่อมีรูปจริง
+// ============================================================
+const PLACES = [
+  {
+    id:'wat_phon', name:'วัดพนมไพร', icon:'🛕', emoji:'🛕',
+    lat:15.785, lng:104.225, type:'วัด / สถานที่ศักดิ์สิทธิ์',
+    hours:'06:00 – 18:00', openH:6, closeH:18,
+    desc:'วัดเก่าแก่สำคัญของอำเภอค้อวัง มีพระพุทธรูปองค์ใหญ่เป็นที่เคารพของชาวบ้าน\n\n— TODO: เพิ่มรายละเอียดจริง —',
+    /* img:'images/wat_phon.jpg' */
+  },
+  {
+    id:'market_kw', name:'ตลาดค้อวัง', icon:'🏪', emoji:'🏪',
+    lat:15.783, lng:104.220, type:'ตลาด / ร้านค้า',
+    hours:'05:00 – 12:00', openH:5, closeH:12,
+    desc:'ตลาดเช้าประจำอำเภอ มีของสดและอาหารท้องถิ่น\n\n— TODO: เพิ่มรายละเอียดจริง —',
+  },
+  {
+    id:'school_kw', name:'โรงเรียนค้อวังวิทยาคม', icon:'🏫', emoji:'🏫',
+    lat:15.781, lng:104.218, type:'โรงเรียน',
+    hours:'07:30 – 16:30', openH:7.5, closeH:16.5,
+    isSchool:true, schoolOutTime:{start:15.5,end:17.0},
+    desc:'โรงเรียนมัธยมประจำอำเภอค้อวัง\n⚠ ช่วง 15:30–17:00 นักเรียนเลิก ขับขี่ระมัดระวัง\n\n— TODO: เพิ่มรายละเอียดจริง —',
+  },
+  {
+    id:'park_kw', name:'สวนสาธารณะค้อวัง', icon:'🌳', emoji:'🌳',
+    lat:15.786, lng:104.222, type:'สวนสาธารณะ',
+    hours:'05:00 – 20:00', openH:5, closeH:20,
+    desc:'พื้นที่พักผ่อนหย่อนใจ เหมาะออกกำลังกายยามเช้าและเย็น\n\n— TODO: เพิ่มรายละเอียดจริง —',
+  },
+  {
+    id:'health_kw', name:'โรงพยาบาลค้อวัง', icon:'🏥', emoji:'🏥',
+    lat:15.782, lng:104.223, type:'สถานพยาบาล',
+    hours:'24 ชั่วโมง', openH:0, closeH:24,
+    desc:'โรงพยาบาลชุมชนอำเภอค้อวัง ให้บริการตลอด 24 ชั่วโมง\n\n— TODO: เพิ่มรายละเอียดจริง —',
+  },
+  /*
+    TODO: เพิ่มสถานที่ท่องเที่ยวใหม่ที่นี่
+    { id:'...', name:'...', icon:'...', emoji:'...', lat:XX, lng:10X,
+      type:'...', hours:'...', openH:X, closeH:X, desc:'...' }
+  */
+];
+
+// ============================================================
+// QUESTS
+// TODO: เพิ่มเควสใหม่ได้ที่นี่
+// ============================================================
+const QUEST_DEFS = [
+  { id:'q_200m',      name:'🚶 เดินทาง 200 เมตร',    desc:'เดินสำรวจ 200 เมตร',              type:'distance',    goal:200,  reward:{coins:30,exp:50}  },
+  { id:'q_1km',       name:'🏃 เดินทาง 1 กิโลเมตร',  desc:'สำรวจให้ได้ 1 กิโลเมตร',         type:'distance',    goal:1000, reward:{coins:80,exp:120} },
+  { id:'q_visit3',    name:'🗺 เยี่ยมชม 3 สถานที่',   desc:'เดินไปใกล้สถานที่ 3 แห่ง',       type:'visit',       goal:3,    reward:{coins:60,exp:90}  },
+  { id:'q_visit_wat', name:'🛕 เยี่ยมวัดพนมไพร',     desc:'เดินไปที่วัดพนมไพร (ห่าง<100ม.)',type:'visit_place', placeId:'wat_phon', goal:1, reward:{coins:50,exp:80} },
+];
+
+// --- RANDOM NAMES ---
+const RANDOM_NAMES = ['นักสำรวจ','ผู้กล้า','เจ้าค้อวัง','วีรบุรุษยโสธร','เด็กค้อวัง','นักเดินทาง','ผู้พิทักษ์','นักผจญภัย','ผู้บุกเบิก'];
+const BAD_WORDS    = ['ไอสัตว์','สัตว์','ระยำ','เหี้ย','ควาย','โง่','ชาติหมา','แม่ง'];
+
+// ============================================================
+// PLAYER STATE
+// ============================================================
+let P = {
+  name:'', coins:9999999999999, exp:9999999999999999, level:999999999, totalDist:0,
+  placesVisited:[], questProgress:{}, questsDone:[],
+  theme:'hot',
+  outfit:'farmer', ownedOutfits:['farmer'],
+  badge:'newcomer', unlockedBadges:['newcomer'],
+  gachaPulls:0, gachaHistory:[],
+  lastLat:null, lastLng:null,
+};
+
+// --- RUNTIME ---
+let watchId=null, playerMapX=MAP_W/2, playerMapY=MAP_H/2;
+let outOfZone=false, canvas, ctx, drawerOpen=false, currentDTab='quest';
+
+// ============================================================
+// UTILS
+// ============================================================
+function haversineKm(a,b,c,d){
+  const R=6371,dL=(c-a)*Math.PI/180,dG=(d-b)*Math.PI/180;
+  const x=Math.sin(dL/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dG/2)**2;
+  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function latLngToCanvas(lat,lng){
+  return {
+    x:Math.max(0,Math.min(MAP_W,(lng-BOUNDS.minLng)/(BOUNDS.maxLng-BOUNDS.minLng)*MAP_W)),
+    y:Math.max(0,Math.min(MAP_H,(1-(lat-BOUNDS.minLat)/(BOUNDS.maxLat-BOUNDS.minLat))*MAP_H)),
+  };
+}
+function isOpen(pl){
+  const h=new Date().getHours()+new Date().getMinutes()/60;
+  if(pl.openH===0&&pl.closeH===24)return true;
+  return h>=pl.openH&&h<pl.closeH;
+}
+function isSchoolOut(){
+  const h=new Date().getHours()+new Date().getMinutes()/60;
+  return PLACES.some(p=>p.isSchool&&p.schoolOutTime&&h>=p.schoolOutTime.start&&h<=p.schoolOutTime.end);
+}
+function saveP(){ localStorage.setItem('kw_save_'+P.name,JSON.stringify(P)); }
+function loadP(name){
+  const s=localStorage.getItem('kw_save_'+name);
+  if(s){ try{ Object.assign(P,JSON.parse(s)); }catch{} }
+  if(!P.outfit)          P.outfit='farmer';
+  if(!P.ownedOutfits)    P.ownedOutfits=['farmer'];
+  if(!P.badge)           P.badge='newcomer';
+  if(!P.unlockedBadges)  P.unlockedBadges=['newcomer'];
+  if(!P.gachaPulls)      P.gachaPulls=0;
+  if(!P.gachaHistory)    P.gachaHistory=[];
+}
+function getRegistered(){ return JSON.parse(localStorage.getItem('kw_reg')||'[]'); }
+function registerName(n){ const l=getRegistered(); if(!l.includes(n)){ l.push(n); localStorage.setItem('kw_reg',JSON.stringify(l)); } }
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg,type='',dur=3200){
+  const a=document.getElementById('toast-area');
+  const el=document.createElement('div');
+  el.className='toast '+type; el.textContent=msg; a.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(),300); },dur);
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openModal(id){
+  document.querySelectorAll('.modal-bg').forEach(m=>m.classList.remove('open'));
+  document.getElementById(id).classList.add('open');
+  if(id==='modal-settings') fillSettings();
+  if(id==='modal-char'){ checkBadgeUnlocks(); fillChar(); }
+  if(id==='modal-gacha') renderGachaHistory();
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(mb=>{
+  mb.addEventListener('click',e=>{ if(e.target===mb) mb.classList.remove('open'); });
+});
+
+// ============================================================
+// DRAWER
+// ============================================================
+function toggleDrawer(){ drawerOpen ? closeDrawer() : openDrawerFn(); }
+function openDrawerFn(){
+  drawerOpen=true;
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawer-backdrop').classList.add('open');
+  document.getElementById('fab').textContent='✕';
+  if(currentDTab==='places') renderPlaceList();
+}
+function closeDrawer(){
+  drawerOpen=false;
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawer-backdrop').classList.remove('open');
+  document.getElementById('fab').textContent='☰';
+}
+function switchDTab(tab){
+  currentDTab=tab;
+  document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.drawer-body').forEach(b=>b.style.display='none');
+  const idx=['quest','places','gps'].indexOf(tab);
+  document.querySelectorAll('.dtab')[idx]?.classList.add('active');
+  document.getElementById('dtab-'+tab).style.display='';
+  if(tab==='places') renderPlaceList();
+}
+
+// ============================================================
+// INTRO
+// ============================================================
+function randomName(){
+  const base=RANDOM_NAMES[Math.floor(Math.random()*RANDOM_NAMES.length)];
+  document.getElementById('name-input').value=base+(Math.floor(Math.random()*900)+100);
+  document.getElementById('name-error').textContent='';
+}
+function startPlay(){
+  const raw=document.getElementById('name-input').value.trim();
+  const err=document.getElementById('name-error');
+  if(!raw){ err.textContent='⚠ ตั้งชื่อก่อน'; return; }
+  for(const w of BAD_WORDS){ if(raw.toLowerCase().includes(w)){ err.textContent='⚠ ชื่อนี้ไม่สุภาพ'; return; } }
+  const reg=getRegistered();
+  if(!reg.includes(raw)) registerName(raw);
+  P.name=raw; loadP(raw); P.name=raw;
+  if(!P.outfit) P.outfit='farmer';
+  if(!P.ownedOutfits) P.ownedOutfits=['farmer'];
+  if(!P.badge) P.badge='newcomer';
+  if(!P.unlockedBadges) P.unlockedBadges=['newcomer'];
+  for(const q of QUEST_DEFS){ if(P.questProgress[q.id]===undefined) P.questProgress[q.id]=0; }
+  saveP(); requestGPS();
+}
+
+// ============================================================
+// GPS
+// ============================================================
+function requestGPS(){
+  showScreen('screen-gps');
+  if(!navigator.geolocation){ document.getElementById('gps-status').textContent='เบราว์เซอร์นี้ไม่รองรับ GPS'; return; }
+  document.getElementById('gps-status').textContent='กำลังขอสัญญาณ...';
+  navigator.geolocation.getCurrentPosition(onFirstGPS, onGPSError, {enableHighAccuracy:true,timeout:15000});
+}
+function onFirstGPS(pos){
+  P.lastLat=pos.coords.latitude; P.lastLng=pos.coords.longitude;
+  showScreen('screen-game'); initGame();
+  watchId=navigator.geolocation.watchPosition(onGPSUpdate,onGPSError,{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+}
+function onGPSError(err){
+  document.getElementById('gps-status').textContent='❌ '+err.message;
+  toast('❌ GPS: '+err.message,'err',6000);
+}
+function onGPSUpdate(pos){
+  const lat=pos.coords.latitude, lng=pos.coords.longitude, acc=pos.coords.accuracy;
+  document.getElementById('coord-box').textContent=`Lat: ${lat.toFixed(5)}\nLng: ${lng.toFixed(5)}\nAcc: ±${Math.round(acc)}ม.`;
+  document.getElementById('gps-acc-val').textContent=`±${Math.round(acc)}ม.`;
+
+  const distY=haversineKm(lat,lng,YASOTHON_LAT,YASOTHON_LNG);
+  document.getElementById('gps-dist-val').textContent=distY.toFixed(1)+' กม.';
+
+  if(distY>ZONE_RADIUS_KM){
+    if(!outOfZone){
+      outOfZone=true;
+      document.getElementById('zone-warn').classList.add('active');
+      document.getElementById('zone-badge').classList.add('active');
+      toast('⚠ ไม่ได้อยู่ในเขตยโสธร (ห่าง '+distY.toFixed(0)+' กม.)','warn',8000);
+      setTimeout(()=>document.getElementById('zone-badge').classList.remove('active'),5000);
+    }
+  } else {
+    if(outOfZone){ outOfZone=false; document.getElementById('zone-warn').classList.remove('active'); toast('✅ กลับเข้าเขตแล้ว!','good'); }
+  }
+
+  if(P.lastLat!==null&&P.lastLng!==null){
+    const moved=haversineKm(P.lastLat,P.lastLng,lat,lng)*1000;
+    if(moved<500){ P.totalDist+=moved; updateQuestDistProgress(moved); }
+  }
+  P.lastLat=lat; P.lastLng=lng;
+
+  const p2d=latLngToCanvas(lat,lng);
+  playerMapX=p2d.x; playerMapY=p2d.y;
+  document.getElementById('map-x-val').textContent=Math.round(p2d.x);
+  document.getElementById('map-y-val').textContent=Math.round(p2d.y);
+
+  updatePlayerDot();
+  checkVisitQuests(lat,lng);
+  checkBadgeUnlocks();
+  updateQuestList();
+  updateTopbar();
+  checkSchoolWarn();
+  saveP();
+}
+
+// ============================================================
+// GAME INIT
+// ============================================================
+function initGame(){
+  canvas=document.getElementById('map-canvas');
+  ctx=canvas.getContext('2d');
+  canvas.width=MAP_W; canvas.height=MAP_H;
+  fitCanvas(); window.addEventListener('resize',fitCanvas);
+  drawMap(); placePOIs();
+  renderQuestList(); renderPlaceList();
+  updateTopbar(); updatePlayerDot();
+  checkSchoolWarn(); applyThemeVFX(P.theme||'hot');
+
+  const co=OUTFITS.find(o=>o.id===(P.outfit||'farmer'))||OUTFITS[0];
+  const dl=document.getElementById('player-dot-label');
+  if(dl) dl.textContent=co.emoji;
+  checkBadgeUnlocks();
+
+  setInterval(()=>{ renderPlaceList(); checkSchoolWarn(); checkBadgeUnlocks(); },60000);
+}
+function fitCanvas(){
+  const wrap=document.getElementById('map-wrap');
+  const ww=wrap.clientWidth, wh=wrap.clientHeight;
+  const scale=Math.min(ww/MAP_W, wh/MAP_H);
+  canvas.style.width=(MAP_W*scale)+'px'; canvas.style.height=(MAP_H*scale)+'px';
+  canvas.style.left=((ww-MAP_W*scale)/2)+'px'; canvas.style.top=((wh-MAP_H*scale)/2)+'px';
+  updatePlayerDot(); repositionPOIs();
+}
+
+// ============================================================
+// MAP DRAW
+// ============================================================
+function drawMap(){
+  /*
+    TODO: แทนที่ทั้งฟังก์ชันนี้ด้วยรูปภาพแผนที่จริง
+    const img=new Image();
+    img.src='images/khowang_map.png';
+    img.onload=()=>ctx.drawImage(img,0,0,MAP_W,MAP_H);
+    แล้ว return ออกได้เลย
+  */
+  const cold=document.body.classList.contains('theme-cold');
+  const rain=document.body.classList.contains('theme-rain');
+  ctx.fillStyle=cold?'#d0e8f5':rain?'#b0c8c0':'#f5e6c8';
+  ctx.fillRect(0,0,MAP_W,MAP_H);
+
+  const grass=cold?'#7dbf9a':rain?'#3a6a40':'#8fc060';
+  ctx.fillStyle=grass;
+  [[20,20,220,110],[320,30,170,90],[510,40,110,130],[35,220,130,150],[400,190,190,110],[520,310,90,130],[20,380,170,110],[260,380,110,90],[460,400,140,90]].forEach(([x,y,w,h])=>{
+    ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle='rgba(0,0,0,.06)'; ctx.lineWidth=.8;
+    for(let gx=x;gx<x+w;gx+=20){ctx.beginPath();ctx.moveTo(gx,y);ctx.lineTo(gx,y+h);ctx.stroke();}
+    for(let gy=y;gy<y+h;gy+=20){ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x+w,gy);ctx.stroke();}
+  });
+
+  ctx.fillStyle=cold?'#5a8aaa':rain?'#3a6a88':'#5b9bd5';
+  ctx.beginPath();ctx.moveTo(0,165);ctx.lineTo(700,145);ctx.lineTo(700,170);ctx.lineTo(0,190);ctx.closePath();ctx.fill();
+  ctx.fillRect(175,0,32,165);
+
+  const road=cold?'#a8c0d0':rain?'#707870':'#d4b060';
+  ctx.fillStyle=road;
+  ctx.fillRect(0,230,MAP_W,20); ctx.fillRect(0,340,MAP_W,15);
+  ctx.fillRect(110,0,15,MAP_H); ctx.fillRect(300,0,13,MAP_H); ctx.fillRect(470,0,13,MAP_H);
+  ctx.setLineDash([12,10]); ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,240);ctx.lineTo(MAP_W,240);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,348);ctx.lineTo(MAP_W,348);ctx.stroke();
+  ctx.setLineDash([]);
+
+  const tree=cold?'#2a6a5a':rain?'#1a4a28':'#2d7a2d';
+  [[55,65],[75,44],[265,55],[370,65],[580,75],[600,55],[55,285],[215,285],[560,285],[35,430],[195,440],[530,420]].forEach(([tx,ty])=>{
+    ctx.fillStyle=tree; ctx.beginPath();ctx.arc(tx,ty,11,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.15)'; ctx.beginPath();ctx.ellipse(tx+3,ty+15,9,3,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#5a3a10'; ctx.fillRect(tx-2,ty+9,4,9);
+  });
+
+  ctx.font='bold 14px Sarabun,sans-serif';
+  ctx.fillStyle='rgba(61,38,0,.3)'; ctx.textAlign='center';
+  ctx.fillText('อำเภอค้อวัง จ.ยโสธร',MAP_W/2,MAP_H-14);
+  ctx.font='bold 12px serif'; ctx.fillStyle='rgba(61,38,0,.5)'; ctx.textAlign='left';
+  ctx.fillText('N ↑',8,22);
+  ctx.fillStyle='rgba(61,38,0,.4)'; ctx.fillRect(MAP_W-95,MAP_H-20,85,3);
+  ctx.font='9px Sarabun'; ctx.textAlign='right'; ctx.fillText('~5 กม.',MAP_W-7,MAP_H-10);
+}
+
+// ============================================================
+// POI
+// ============================================================
+function placePOIs(){
+  const layer=document.getElementById('poi-layer'); layer.innerHTML='';
+  for(const pl of PLACES){
+    const el=document.createElement('div');
+    el.className='poi-marker'; el.id='poi-'+pl.id;
+    el.innerHTML=`<div class="poi-pin">${pl.icon}</div><div class="poi-stem"></div>`;
+    el.style.pointerEvents='all';
+    el.onclick=()=>showPlaceDetail(pl.id);
+    layer.appendChild(el);
+  }
+  repositionPOIs();
+}
+function repositionPOIs(){
+  const cr=canvas.getBoundingClientRect();
+  const wr=document.getElementById('map-wrap').getBoundingClientRect();
+  const sx=cr.width/MAP_W, sy=cr.height/MAP_H;
+  for(const pl of PLACES){
+    const p2=latLngToCanvas(pl.lat,pl.lng);
+    const el=document.getElementById('poi-'+pl.id); if(!el) continue;
+    el.style.left=((cr.left-wr.left)+p2.x*sx)+'px';
+    el.style.top=((cr.top-wr.top)+p2.y*sy)+'px';
+    el.querySelector('.poi-pin').classList.toggle('visited',P.placesVisited.includes(pl.id));
+  }
+}
+function updatePlayerDot(){
+  const cr=canvas.getBoundingClientRect();
+  const wr=document.getElementById('map-wrap').getBoundingClientRect();
+  const dot=document.getElementById('player-dot');
+  dot.style.left=((cr.left-wr.left)+playerMapX*(cr.width/MAP_W))+'px';
+  dot.style.top=((cr.top-wr.top)+playerMapY*(cr.height/MAP_H))+'px';
+}
+
+// ============================================================
+// QUESTS
+// ============================================================
+function updateQuestDistProgress(m){
+  for(const q of QUEST_DEFS){
+    if(P.questsDone.includes(q.id)) continue;
+    if(q.type==='distance'){ P.questProgress[q.id]=(P.questProgress[q.id]||0)+m; checkQuestComplete(q); }
+  }
+}
+function checkVisitQuests(lat,lng){
+  for(const pl of PLACES){
+    const dist=haversineKm(lat,lng,pl.lat,pl.lng)*1000;
+    if(dist<80&&!P.placesVisited.includes(pl.id)){
+      P.placesVisited.push(pl.id); toast('📍 ค้นพบ: '+pl.name+'!','good');
+      repositionPOIs();
+      for(const q of QUEST_DEFS){
+        if(P.questsDone.includes(q.id)) continue;
+        if(q.type==='visit'){ P.questProgress[q.id]=(P.questProgress[q.id]||0)+1; checkQuestComplete(q); }
+        if(q.type==='visit_place'&&q.placeId===pl.id){ P.questProgress[q.id]=1; checkQuestComplete(q); }
+      }
+    }
+  }
+}
+function checkQuestComplete(q){
+  if(P.questsDone.includes(q.id)) return;
+  if((P.questProgress[q.id]||0)>=q.goal){
+    P.questsDone.push(q.id); P.coins+=q.reward.coins; gainExp(q.reward.exp);
+    toast(`🎉 "${q.name}" สำเร็จ! +🪙${q.reward.coins} +⭐${q.reward.exp}`,'good',5000);
+    updateTopbar();
+  }
+}
+function gainExp(amount){
+  P.exp+=amount;
+  const need=EXP_TABLE[Math.min(P.level,EXP_TABLE.length-1)];
+  if(P.exp>=need&&P.level<EXP_TABLE.length){
+    P.level++; P.exp-=need; toast('🆙 เลเวลอัป! เลเวล '+P.level,'good',4000);
+    checkBadgeUnlocks(); _notifyNewOutfitUnlock();
+  }
+  updateTopbar();
+}
+function _notifyNewOutfitUnlock(){
+  for(const o of OUTFITS){
+    if(o.reqLevel>0&&P.level>=o.reqLevel&&!P.ownedOutfits.includes(o.id)){
+      if(o.price===0){ P.ownedOutfits.push(o.id); toast(`🎽 ปลดล็อกชุดใหม่: "${o.name}" ${o.emoji}!`,'good',4000); }
+      else toast(`🔓 ชุด "${o.name}" พร้อมซื้อแล้ว! (🪙${o.price})`,'',3000);
+    }
+  }
+}
+function renderQuestList(){
+  const el=document.getElementById('quest-list');
+  el.innerHTML=QUEST_DEFS.map(q=>{
+    const done=P.questsDone.includes(q.id);
+    const prog=P.questProgress[q.id]||0;
+    const pct=Math.min(100,prog/q.goal*100);
+    let pt='';
+    if(q.type==='distance') pt=`${Math.round(prog)} / ${q.goal} ม.`;
+    else if(q.type==='visit') pt=`${prog} / ${q.goal} สถานที่`;
+    else pt=done?'สำเร็จแล้ว':'ยังไม่เสร็จ';
+    return `<div class="quest-item ${done?'done':''}">
+      <div class="quest-name">${done?'✅ ':''} ${q.name}</div>
+      <div class="quest-prog">${q.desc}</div>
+      ${!done?`<div class="quest-prog">${pt}</div><div class="pbar"><div class="pbar-fill" style="width:${pct}%"></div></div>`:''}
+      <div class="quest-prog" style="margin-top:3px">รางวัล: 🪙${q.reward.coins} · ⭐${q.reward.exp}</div>
+    </div>`;
+  }).join('');
+}
+function updateQuestList(){ renderQuestList(); }
+
+// ============================================================
+// PLACES
+// ============================================================
+function renderPlaceList(){
+  const el=document.getElementById('place-list');
+  el.innerHTML=PLACES.map(pl=>{
+    const open=isOpen(pl);
+    return `<div class="place-item" onclick="showPlaceDetail('${pl.id}')">
+      <span class="place-ico">${pl.icon}</span>
+      <div>
+        <div class="place-name">${pl.name}</div>
+        <div class="place-hrs">${pl.hours} &nbsp;<span class="${open?'open':'closed'}">${open?'● เปิด':'○ ปิด'}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function showPlaceDetail(id){
+  const pl=PLACES.find(p=>p.id===id); if(!pl) return;
+  const open=isOpen(pl);
+  document.getElementById('pd-title').textContent=pl.name;
+  document.getElementById('pd-img').textContent=pl.emoji;
+  document.getElementById('pd-type').textContent=pl.type;
+  document.getElementById('pd-status').innerHTML=`<span class="${open?'open':'closed'}">${open?'● เปิด':'○ ปิด'}</span>`;
+  document.getElementById('pd-hours').textContent=pl.hours;
+  document.getElementById('pd-desc').textContent=pl.desc;
+  openModal('modal-place');
+}
+
+// ============================================================
+// SCHOOL WARN
+// ============================================================
+function checkSchoolWarn(){
+  document.getElementById('school-warn').classList.toggle('visible',isSchoolOut());
+}
+
+// ============================================================
+// TOPBAR
+// ============================================================
+function updateTopbar(){
+  document.getElementById('tb-name').textContent=P.name.toUpperCase();
+  const cb=BADGES.find(b=>b.id===(P.badge||'newcomer'));
+  document.getElementById('tb-rank').textContent=cb?cb.name:RANKS[Math.min(P.level-1,RANKS.length-1)];
+  document.getElementById('tb-coins').textContent='🪙 '+Math.floor(P.coins);
+  const need=EXP_TABLE[Math.min(P.level,EXP_TABLE.length-1)];
+  document.getElementById('tb-exp').textContent=`⭐ ${Math.floor(P.exp)}/${need}`;
+  const bar=document.getElementById('tb-expbar');
+  if(bar) bar.style.width=(need>0?Math.min(100,P.exp/need*100):100)+'%';
+  document.getElementById('tb-lv').textContent='Lv.'+P.level;
+  const co=OUTFITS.find(o=>o.id===(P.outfit||'farmer'))||OUTFITS[0];
+  const dl=document.getElementById('player-dot-label');
+  if(dl) dl.textContent=co.emoji;
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function fillSettings(){
+  const co=OUTFITS.find(o=>o.id===(P.outfit||'farmer'))||OUTFITS[0];
+  const cb=BADGES.find(b=>b.id===(P.badge||'newcomer'))||BADGES[0];
+  document.getElementById('s-name').textContent=P.name;
+  document.getElementById('s-lv').textContent=P.level;
+  document.getElementById('s-coins').textContent=Math.floor(P.coins)+' เหรียญ';
+  document.getElementById('s-exp').textContent=Math.floor(P.exp)+' EXP';
+  document.getElementById('s-quest').textContent=P.questsDone.length+' เควส';
+  document.getElementById('s-outfit').textContent=co.emoji+' '+co.name;
+  document.getElementById('s-badge').textContent=cb.icon+' '+cb.name;
+  ['hot','cold','rain'].forEach(t=>document.getElementById('btn-'+t)?.classList.toggle('active',(P.theme||'hot')===t));
+}
+function setTheme(t){
+  P.theme=t; applyThemeVFX(t); saveP(); fillSettings(); drawMap(); repositionPOIs();
+}
+function applyThemeVFX(t){
+  document.body.className='theme-'+(t==='hot'?'hot':t==='cold'?'cold':'rain');
+  clearFX();
+  if(t==='cold') buildSnow();
+  if(t==='rain') buildRain();
+  ['hot','cold','rain'].forEach(th=>document.getElementById('btn-'+th)?.classList.toggle('active',th===t));
+}
+function clearFX(){ document.getElementById('rain-overlay').innerHTML=''; document.getElementById('snow-overlay').innerHTML=''; }
+function buildRain(){
+  const ro=document.getElementById('rain-overlay');
+  for(let i=0;i<60;i++){
+    const d=document.createElement('div'); d.className='rain-drop';
+    d.style.left=Math.random()*100+'%'; d.style.height=(Math.random()*12+8)+'px';
+    d.style.animationDuration=(Math.random()*.6+.5)+'s'; d.style.animationDelay=-(Math.random()*2)+'s';
+    ro.appendChild(d);
+  }
+}
+function buildSnow(){
+  const so=document.getElementById('snow-overlay');
+  '❄✦·*❅'.split('').forEach((_,ii)=>{
+    for(let i=0;i<8;i++){
+      const d=document.createElement('div'); d.className='snow-flake';
+      d.textContent=['❄','✦','·','*','❅'][ii%5];
+      d.style.left=Math.random()*100+'%'; d.style.fontSize=(Math.random()*.8+.5)+'rem';
+      d.style.animationDuration=(Math.random()*5+4)+'s'; d.style.animationDelay=-(Math.random()*8)+'s';
+      so.appendChild(d);
+    }
+  });
+}
+function resetData(){
+  if(!confirm('รีเซ็ตข้อมูลทั้งหมดของ "'+P.name+'"?\nชุด เหรียญ เควส ยศ จะหายทั้งหมด')) return;
+  localStorage.removeItem('kw_save_'+P.name);
+  closeModal('modal-settings'); toast('รีเซ็ตแล้ว — รีโหลด','warn');
+  setTimeout(()=>location.reload(),1500);
+}
+
+// ============================================================
+// CHARACTER
+// ============================================================
+function fillChar(){
+  const co=OUTFITS.find(o=>o.id===(P.outfit||'farmer'))||OUTFITS[0];
+  const cb=BADGES.find(b=>b.id===(P.badge||'newcomer'))||BADGES[0];
+  document.getElementById('char-emoji-display').textContent=co.emoji;
+  /*
+    TODO: เมื่อมีรูป sprite:
+    document.getElementById('char-sprite-img').src=co.sprite||'images/char_farmer.png';
+  */
+  document.getElementById('char-badge-display').textContent=cb.name;
+  document.getElementById('c-lv').textContent=P.level;
+  document.getElementById('c-exp').textContent=Math.floor(P.exp);
+  document.getElementById('c-coins').textContent=Math.floor(P.coins);
+  document.getElementById('c-dist').textContent=P.totalDist>=1000?(P.totalDist/1000).toFixed(2)+' กม.':Math.round(P.totalDist)+' ม.';
+  document.getElementById('c-quest').textContent=P.questsDone.length;
+  document.getElementById('c-rank').textContent=cb.name;
+  renderOutfitGrid(); renderBadgeList();
+}
+
+// ============================================================
+// OUTFIT
+// ============================================================
+function renderOutfitGrid(){
+  document.getElementById('outfit-grid').innerHTML=OUTFITS.map(o=>{
+    if(o.gachaOnly&&!P.ownedOutfits.includes(o.id)) return `
+      <div class="outfit-card locked">
+        <span class="outfit-ico">🎰</span>
+        <div class="outfit-name">${o.name}</div>
+        <div class="outfit-price">สุ่มเท่านั้น</div>
+        <div class="outfit-lock">${'⭐'.repeat(o.rarity)}</div>
+      </div>`;
+    const owned=P.ownedOutfits.includes(o.id);
+    const equipped=P.outfit===o.id;
+    const canBuy=P.level>=o.reqLevel;
+    const locked=!owned&&!canBuy;
+    let pt=owned?(equipped?'สวมอยู่':'มีแล้ว'):o.price===0&&canBuy?'ฟรี — กดสวม':!canBuy?`🔒 ต้อง Lv.${o.reqLevel}`:`🪙 ${o.price}`;
+    return `<div class="outfit-card ${equipped?'equipped':''} ${locked?'locked':''}" onclick="equipOutfit('${o.id}')">
+      <span class="outfit-ico">${o.emoji}</span>
+      <div class="outfit-name">${o.name}</div>
+      <div class="outfit-price">${pt}</div>
+      <div class="outfit-lock">${o.rarity?'⭐'.repeat(o.rarity):''} ${o.desc}</div>
+    </div>`;
+  }).join('');
+}
+function equipOutfit(id){
+  const o=OUTFITS.find(x=>x.id===id); if(!o) return;
+  if(P.level<o.reqLevel){ toast(`🔒 ต้องถึง Lv.${o.reqLevel} (ตอนนี้ Lv.${P.level})`,'warn'); return; }
+  if(!P.ownedOutfits.includes(id)){
+    if(o.price===0){ P.ownedOutfits.push(id); }
+    else{
+      if(P.coins<o.price){ toast(`💸 เหรียญไม่พอ! ต้อง 🪙${o.price}`,'err'); return; }
+      if(!confirm(`ซื้อชุด "${o.name}" ราคา 🪙${o.price}?`)) return;
+      P.coins-=o.price; P.ownedOutfits.push(id); toast(`🛍 ซื้อ "${o.name}" แล้ว!`,'good');
+    }
+  }
+  P.outfit=id; saveP(); updateTopbar();
+  const dl=document.getElementById('player-dot-label');
+  if(dl) dl.textContent=o.emoji;
+  /*
+    TODO: เมื่อมีรูป sprite:
+    document.getElementById('player-sprite-img').src=o.sprite||'';
+    document.getElementById('char-sprite-img').src=o.sprite||'images/char_farmer.png';
+  */
+  toast(`✅ สวมชุด "${o.name}"!`,'good');
+  renderOutfitGrid();
+  document.getElementById('char-emoji-display').textContent=o.emoji;
+  document.getElementById('c-coins').textContent=Math.floor(P.coins);
+}
+
+// ============================================================
+// BADGE
+// ============================================================
+function checkBadgeUnlocks(){
+  let updated=false;
+  for(const b of BADGES){
+    if(!P.unlockedBadges.includes(b.id)&&b.unlockFn(P)){
+      P.unlockedBadges.push(b.id); toast(`🏅 ปลดล็อกยศ: ${b.name}!`,'good',4000); updated=true;
+    }
+  }
+  if(updated) saveP();
+}
+function renderBadgeList(){
+  document.getElementById('badge-list').innerHTML=BADGES.map(b=>{
+    const unlocked=P.unlockedBadges.includes(b.id);
+    const equipped=P.badge===b.id;
+    return `<div class="badge-row ${equipped?'eq':''} ${!unlocked?'lk':''}" onclick="equipBadge('${b.id}')">
+      <span class="badge-ico">${b.icon}</span>
+      <div class="badge-info">
+        <div class="badge-name">${b.name} ${!unlocked?'🔒':''}</div>
+        <div class="badge-cond">${b.cond}</div>
+      </div>
+      ${equipped?'<span class="badge-check">✓</span>':''}
+    </div>`;
+  }).join('');
+}
+function equipBadge(id){
+  if(!P.unlockedBadges.includes(id)){
+    const b=BADGES.find(x=>x.id===id);
+    toast(`🔒 ยังไม่ปลดล็อก — ${b?b.cond:''}`, 'warn'); return;
+  }
+  P.badge=id; saveP(); updateTopbar();
+  const b=BADGES.find(x=>x.id===id);
+  document.getElementById('char-badge-display').textContent=b?b.name:'';
+  document.getElementById('c-rank').textContent=b?b.name:'';
+  toast(`🏅 เปลี่ยนยศเป็น "${b?.name}"!`,'good');
+  renderBadgeList();
+}
+
+// ============================================================
+// GACHA SYSTEM
+// ============================================================
+function _gachaPick(){
+  // ถ่วงน้ำหนัก
+  const total=GACHA_POOL.reduce((s,g)=>s+g.weight,0);
+  let r=Math.random()*total;
+  for(const g of GACHA_POOL){ r-=g.weight; if(r<=0) return g.id; }
+  return GACHA_POOL[0].id;
+}
+
+function doGacha(times){
+  const cost=times===1?GACHA_COST_1:GACHA_COST_10;
+  if(P.coins<cost){ toast(`💸 เหรียญไม่พอ! ต้อง 🪙${cost}`,'err'); return; }
+  P.coins-=cost; P.gachaPulls=(P.gachaPulls||0)+times;
+
+  const results=[];
+  for(let i=0;i<times;i++){
+    const id=_gachaPick();
+    const o=OUTFITS.find(x=>x.id===id)||OUTFITS[0];
+    const isDupe=P.ownedOutfits.includes(id);
+    if(!isDupe) P.ownedOutfits.push(id);
+    else P.coins+=GACHA_DUPE_COINS; // เหรียญคืน
+    results.push({id,o,isDupe});
+    P.gachaHistory.unshift(o.emoji+o.name);
+  }
+  if(P.gachaHistory.length>30) P.gachaHistory=P.gachaHistory.slice(0,30);
+
+  saveP(); updateTopbar(); checkBadgeUnlocks();
+
+  // แสดงผล
+  const box=document.getElementById('gacha-result');
+  box.style.display='block';
+  if(times===1){
+    const {o,isDupe}=results[0];
+    document.getElementById('gr-ico').textContent=o.emoji;
+    document.getElementById('gr-ico').className='gacha-result-ico gacha-spin';
+    setTimeout(()=>document.getElementById('gr-ico').className='gacha-result-ico',500);
+    document.getElementById('gr-name').textContent=o.name+' '+'⭐'.repeat(o.rarity);
+    document.getElementById('gr-tag').textContent=isDupe?`ชุดซ้ำ → ได้รับ 🪙${GACHA_DUPE_COINS} คืน`:'ได้ชุดใหม่! 🎉';
+    document.getElementById('gr-tag').className='gacha-result-tag'+(isDupe?'':' new');
+  } else {
+    const newOnes=results.filter(r=>!r.isDupe).map(r=>r.o.emoji+r.o.name);
+    const dupes=results.filter(r=>r.isDupe).length;
+    document.getElementById('gr-ico').textContent=results.map(r=>r.o.emoji).join(' ');
+    document.getElementById('gr-ico').style.fontSize='1.4rem';
+    document.getElementById('gr-name').textContent=`ได้ใหม่ ${newOnes.length} ชุด${newOnes.length?': '+newOnes.join(', '):''}`;
+    document.getElementById('gr-tag').textContent=dupes?`ชุดซ้ำ ${dupes} ชิ้น → คืน 🪙${dupes*GACHA_DUPE_COINS}`:'ได้ชุดใหม่ทั้งหมด!';
+    document.getElementById('gr-tag').className='gacha-result-tag'+(newOnes.length>0?' new':'');
+  }
+
+  renderGachaHistory();
+  // อัปเดตกริดชุดถ้า modal-char เปิดอยู่
+  if(document.getElementById('modal-char').classList.contains('open')) renderOutfitGrid();
+}
+
+function renderGachaHistory(){
+  const el=document.getElementById('gacha-history-list');
+  if(!P.gachaHistory||!P.gachaHistory.length){
+    el.innerHTML='<span style="font-size:.7rem;color:var(--text2)">ยังไม่มีประวัติ</span>'; return;
+  }
+  el.innerHTML=P.gachaHistory.slice(0,20).map(h=>`<div class="gacha-chip">${h}</div>`).join('');
+}
+
+// ============================================================
+// SCREEN
+// ============================================================
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
